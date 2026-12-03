@@ -65,6 +65,8 @@ jobs:
           ! grep -q 'window.*Capacitor.*Plugins.*SmartTransport' src/core/transport/native.ts
           grep -q 'registerPlugin<SmartTransportPlugin>("SmartTransport")' src/core/transport/native.ts
           grep -q 'registerPlugin(SmartTransport.class)' android/app/src/main/java/com/smartstore/control/MainActivity.java
+      - name: Apply Android Wi-Fi and Siemens S7 connection implementation
+        run: python3 .github/scripts/apply-s7-connection.py
       - name: Install dependencies
         working-directory: appsrc
         run: npm install --no-audit --no-fund
