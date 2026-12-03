@@ -69,6 +69,8 @@ jobs:
         run: python3 .github/scripts/apply-s7-connection.py
       - name: Apply manual Siemens S7 DB configuration and read support
         run: python3 .github/scripts/apply-db-manual.py
+      - name: Verify manual DB editor patch
+        run: python3 -m py_compile .github/scripts/apply-db-manual.py
       - name: Install dependencies
         working-directory: appsrc
         run: npm install --no-audit --no-fund
