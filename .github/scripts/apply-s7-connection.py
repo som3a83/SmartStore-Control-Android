@@ -176,7 +176,7 @@ public class SmartTransport extends Plugin {
 
 app = root / "src/App.tsx"
 s = app.read_text(encoding="utf-8")
-s = s.replace('import { SimulatorDriver } from "./core/drivers/simulator";', 'import { SimulatorDriver } from "./core/drivers/simulator";\nimport { openS7Session } from "./core/drivers/s7-session";\nimport { SmartTransport } from "./core/transport/native";')
+if 'import { openS7Session }' not in s:\n    s = s.replace('import { SimulatorDriver } from "./core/drivers/simulator";', 'import { SimulatorDriver } from "./core/drivers/simulator";\nimport { openS7Session } from "./core/drivers/s7-session";\nimport { SmartTransport } from "./core/transport/native";')
 s = s.replace('const [connHost,setConnHost]=useState("192.168.10.11"); const [connPort,setConnPort]=useState("502");',
 '''const [connHost,setConnHost]=useState("192.168.0.254"); const [connPort,setConnPort]=useState("102");
   const [rack,setRack]=useState("0"); const [slot,setSlot]=useState("1");
