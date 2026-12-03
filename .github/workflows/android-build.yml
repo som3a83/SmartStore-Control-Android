@@ -1,4 +1,4 @@
-name: SmartStore Control Android APK - S7 Wi-Fi
+name: SmartStore Control Android APK - S7 Wi-Fi Profile
 on:
   push:
     paths:
