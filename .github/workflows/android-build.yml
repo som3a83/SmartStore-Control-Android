@@ -14,8 +14,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - uses: actions/setup-java@v4
+          node-version: 24
+      - name: Pin npm with Arborist fix
+        run: |
+          npm install --global npm@11.21.2
+          node --version
+          npm --version
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -27,7 +32,7 @@ jobs:
           rm -rf appsrc/android/.gradle appsrc/android/app/build
       - name: Install dependencies
         working-directory: appsrc
-        run: npm install
+        run: npm install --no-audit --no-fund
       - name: Run tests
         working-directory: appsrc
         run: npm test
