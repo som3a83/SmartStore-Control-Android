@@ -42,7 +42,7 @@ if 'page==="db-config"' not in s:
       <div className="p-4 rounded-3xl bg-white dark:bg-zinc-900 border"><div className="flex items-center justify-between gap-2 mb-2"><h3 className="font-black text-lg">خريطة الإشارات المحفوظة</h3><span className="text-xs opacity-60">{profile.tags.filter((t:any)=>t.area==="db"&&t.db!==undefined&&t.address!==null).length} تعريف</span></div>
         <div className="space-y-2">{profile.tags.filter((t:any)=>t.area==="db").map((t:any)=><div key={t.id} className="p-3 rounded-2xl bg-zinc-100 dark:bg-zinc-800"><div className="flex items-center justify-between gap-2"><b>{t.label?.ar||t.id} <span className="text-xs opacity-60">({t.id})</span></b><button onClick={()=>setProfile((prev:any)=>({...prev,tags:prev.tags.filter((x:any)=>x.id!==t.id)}))} className="text-red-500 text-sm font-bold">حذف</button></div><div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2 text-sm"><span>DB: <b>{t.db}</b></span><span>Byte: <b>{t.address}</b></span><span>Type: <b>{t.dataType}</b></span><span>Bit: <b>{t.bit??0}</b></span><span>الوحدة: {t.unit||"—"}</span><span>الحالة: {(liveValues[sel]||{})[t.id]!==undefined?"قراءة PLC":"لم تُقرأ بعد"}</span></div></div>)}{profile.tags.filter((t:any)=>t.area==="db").length===0&&<p className="text-sm opacity-60">لم تُضف إشارات بعد.</p>}</div>
       </div>
-    </div>'''
+    </div>}'''
  s=s.replace(marker,block+"\n"+marker)
 p.write_text(s,encoding='utf-8')
 read=Path('appsrc/src/core/drivers/s7-read.ts');read.parent.mkdir(parents=True,exist_ok=True)
