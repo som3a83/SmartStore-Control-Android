@@ -6,7 +6,7 @@ on:
       - ".github/workflows/android-build.yml"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,6 +30,41 @@ jobs:
           mkdir appsrc
           unzip -q "New website-source.zip" -d appsrc
           rm -rf appsrc/android/.gradle appsrc/android/app/build
+      - name: Fix Capacitor 8 SmartTransport registration
+        working-directory: appsrc
+        run: |
+          cat > src/core/transport/native.ts <<'EOF'
+          import { registerPlugin } from "@capacitor/core";
+
+          interface SmartTransportPlugin {
+            tcpOpen(options: { host: string; port: number; timeoutMs: number }): Promise<void>;
+            tcpSend(options: { data: string }): Promise<void>;
+          }
+
+          // Capacitor 8 exposes custom native plugins through registerPlugin(), not
+          // window.Capacitor.Plugins.
+          export const SmartTransport = registerPlugin<SmartTransportPlugin>("SmartTransport");
+          EOF
+
+          cat > android/app/src/main/java/com/smartstore/control/MainActivity.java <<'EOF'
+          package com.smartstore.control;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              // Local plugins must be registered before BridgeActivity initializes the bridge.
+              registerPlugin(SmartTransport.class);
+              super.onCreate(savedInstanceState);
+            }
+          }
+          EOF
+
+          ! grep -q 'window.*Capacitor.*Plugins.*SmartTransport' src/core/transport/native.ts
+          grep -q 'registerPlugin<SmartTransportPlugin>("SmartTransport")' src/core/transport/native.ts
+          grep -q 'registerPlugin(SmartTransport.class)' android/app/src/main/java/com/smartstore/control/MainActivity.java
       - name: Install dependencies
         working-directory: appsrc
         run: npm install --no-audit --no-fund
@@ -47,9 +82,39 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
+      - name: Verify native plugin is packaged
+        working-directory: appsrc
+        run: |
+          apk="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$apk"
+          unzip -l "$apk" | grep -q 'classes.dex'
+          found=0
+          for dex in $(unzip -Z1 "$apk" | grep -E '^classes([0-9]+)?\.dex$'); do
+            if unzip -p "$apk" "$dex" | strings | grep -q 'Lcom/smartstore/control/SmartTransport;'; then
+              found=1
+              break
+            fi
+          done
+          test "$found" -eq 1
+          echo "SmartTransport class found in APK DEX."
       - uses: actions/upload-artifact@v4
         with:
           name: SmartStore-Control-Android-APK
           path: appsrc/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Save corrected source archive to main
+        run: |
+          rm -rf appsrc/node_modules appsrc/dist appsrc/android/.gradle appsrc/android/app/build appsrc/android/capacitor-cordova-android-plugins/build
+          rm -f appsrc/package-lock.json
+          rm -f "New website-source.zip"
+          (cd appsrc && zip -qr -9 ../"New website-source.zip" .)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "New website-source.zip"
+          if git diff --cached --quiet; then
+            echo "Source archive already current."
+          else
+            git commit -m "Fix Capacitor 8 SmartTransport native plugin"
+            git push origin HEAD:main
+          fi
