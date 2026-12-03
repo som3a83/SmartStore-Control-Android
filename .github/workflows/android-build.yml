@@ -1,4 +1,4 @@
-name: SmartStore Control Android APK
+name: SmartStore Control Android APK - S7 Wi-Fi
 on:
   push:
     paths:
