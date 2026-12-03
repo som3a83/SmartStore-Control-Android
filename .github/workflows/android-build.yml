@@ -67,6 +67,8 @@ jobs:
           grep -q 'registerPlugin(SmartTransport.class)' android/app/src/main/java/com/smartstore/control/MainActivity.java
       - name: Apply Android Wi-Fi and Siemens S7 connection implementation
         run: python3 .github/scripts/apply-s7-connection.py
+      - name: Apply manual Siemens S7 DB configuration and read support
+        run: python3 .github/scripts/apply-db-manual.py
       - name: Install dependencies
         working-directory: appsrc
         run: npm install --no-audit --no-fund
