@@ -1,0 +1,50 @@
+name: SmartStore Control Android APK
+on:
+  push:
+    paths:
+      - "New website-source.zip"
+      - ".github/workflows/android-build.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Extract source archive
+        run: |
+          test -f "New website-source.zip"
+          mkdir appsrc
+          unzip -q "New website-source.zip" -d appsrc
+          rm -rf appsrc/android/.gradle appsrc/android/app/build
+      - name: Install dependencies
+        working-directory: appsrc
+        run: npm install
+      - name: Run tests
+        working-directory: appsrc
+        run: npm test
+      - name: Build web app
+        working-directory: appsrc
+        run: npm run build
+      - name: Sync Android
+        working-directory: appsrc
+        run: npx cap sync android
+      - name: Build debug APK
+        working-directory: appsrc/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SmartStore-Control-Android-APK
+          path: appsrc/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
