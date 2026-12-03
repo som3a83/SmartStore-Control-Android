@@ -238,6 +238,14 @@ block = r'''    {page==="connections" && <div className="mt-3 p-4 rounded-3xl bg
 s = s[:start] + block + s[end:]
 app.write_text(s, encoding="utf-8")
 
+schema = root / "src/core/profile/schema.ts"
+schema_text = schema.read_text(encoding="utf-8")
+schema_text = schema_text.replace(
+  'link:{transport:"tcp",protocol:"modbus-tcp",host:"",port:502,unitId:1,timeoutMs:3000,pollMs:500,maxBlockRegs:55,wordSwap:false,pollOptimizer:true}',
+  'link:{transport:"tcp",protocol:"siemens-s7",host:"192.168.0.254",port:102,unitId:1,timeoutMs:3000,pollMs:1000,maxBlockRegs:55,wordSwap:false,pollOptimizer:true,rack:0,slot:1}'
+)
+schema.write_text(schema_text, encoding="utf-8")
+
 manifest = root / "android/app/src/main/AndroidManifest.xml"
 m = manifest.read_text(encoding="utf-8")
 if 'android.permission.ACCESS_WIFI_STATE' not in m:
